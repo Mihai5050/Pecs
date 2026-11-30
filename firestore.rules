@@ -1,0 +1,184 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStringList(val, maxSize) {
+      return val is list &&
+             val.size() <= maxSize &&
+             (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.avatarIndex is int && data.avatarIndex >= 0 && data.avatarIndex <= 7 &&
+             data.leagueCode is string && data.leagueCode.size() <= 16 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.lastActiveDate is string && data.lastActiveDate.size() <= 20 &&
+             data.dailyChallengeDate is string && data.dailyChallengeDate.size() <= 20 &&
+             isStringList(data.completedVideoIds, 50) &&
+             isStringList(data.unlockedBadges, 50) &&
+             isStringList(data.completedDailyIds, 20) &&
+             data.simulationsCompleted is int && data.simulationsCompleted >= 0 && data.simulationsCompleted <= 100000 &&
+             data.mistakesCorrected is int && data.mistakesCorrected >= 0 && data.mistakesCorrected <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSimulationRun(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.scenarioId is string && data.scenarioId.size() >= 1 && data.scenarioId.size() <= 64 &&
+             data.scenarioTitle is string && data.scenarioTitle.size() >= 1 && data.scenarioTitle.size() <= 100 &&
+             (data.finalPortfolioValue is int || data.finalPortfolioValue is float) &&
+             data.finalPortfolioValue >= 0 && data.finalPortfolioValue <= 100000000 &&
+             (data.returnPercent is int || data.returnPercent is float) &&
+             data.returnPercent >= -100 && data.returnPercent <= 10000 &&
+             data.disciplineScore is int && data.disciplineScore >= 0 && data.disciplineScore <= 100 &&
+             data.mistakesCount is int && data.mistakesCount >= 0 && data.mistakesCount <= 1000 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 10000 &&
+             data.feedbackSummary is string && data.feedbackSummary.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.weekKey is string && data.weekKey.size() >= 4 && data.weekKey.size() <= 16 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.avatarIndex is int && data.avatarIndex >= 0 && data.avatarIndex <= 7 &&
+             data.leagueCode is string && data.leagueCode.size() <= 16 &&
+             data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000 &&
+             (data.bestReturnPercent is int || data.bestReturnPercent is float) &&
+             data.bestReturnPercent >= -100 && data.bestReturnPercent <= 10000 &&
+             data.disciplineScore is int && data.disciplineScore >= 0 && data.disciplineScore <= 100 &&
+             data.isPublic is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'avatarIndex', 'leagueCode',
+                         'xp', 'coins', 'streakDays', 'lastActiveDate',
+                         'dailyChallengeDate', 'completedVideoIds', 'unlockedBadges',
+                         'completedDailyIds', 'simulationsCompleted', 'mistakesCorrected',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'avatarIndex', 'leagueCode',
+                         'xp', 'coins', 'streakDays', 'lastActiveDate',
+                         'dailyChallengeDate', 'completedVideoIds', 'unlockedBadges',
+                         'completedDailyIds', 'simulationsCompleted', 'mistakesCorrected',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'avatarIndex', 'leagueCode',
+                         'xp', 'coins', 'streakDays', 'lastActiveDate',
+                         'dailyChallengeDate', 'completedVideoIds', 'unlockedBadges',
+                         'completedDailyIds', 'simulationsCompleted', 'mistakesCorrected',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /simulations/{simId} {
+        allow get: if isSignedIn() && isValidId(simId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(simId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'scenarioId', 'scenarioTitle', 'finalPortfolioValue',
+                           'returnPercent', 'disciplineScore', 'mistakesCount',
+                           'xpEarned', 'feedbackSummary', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'scenarioId', 'scenarioTitle', 'finalPortfolioValue',
+                           'returnPercent', 'disciplineScore', 'mistakesCount',
+                           'xpEarned', 'feedbackSummary', 'createdAt'
+                         ]) &&
+                         isValidSimulationRun(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(simId) && request.auth.uid == userId;
+      }
+    }
+
+    match /weekly_leaderboard/{entryId} {
+      allow get: if isSignedIn() &&
+                    isValidId(entryId) &&
+                    (existing().userId == request.auth.uid || existing().isPublic == true);
+
+      allow list: if isSignedIn() &&
+                     (resource.data.userId == request.auth.uid ||
+                      (resource.data.isPublic == true && resource.data.weekKey is string));
+
+      allow create: if isSignedIn() &&
+                       isValidId(entryId) &&
+                       entryId == incoming().weekKey + '_' + request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'weekKey', 'displayName', 'avatarIndex',
+                         'leagueCode', 'weeklyXp', 'bestReturnPercent',
+                         'disciplineScore', 'isPublic', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'weekKey', 'displayName', 'avatarIndex',
+                         'leagueCode', 'weeklyXp', 'bestReturnPercent',
+                         'disciplineScore', 'isPublic', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(entryId) &&
+                       existing().userId == request.auth.uid &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().weekKey == existing().weekKey &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'avatarIndex', 'leagueCode',
+                         'weeklyXp', 'bestReturnPercent', 'disciplineScore',
+                         'isPublic', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(entryId) && existing().userId == request.auth.uid;
+    }
+  }
+}

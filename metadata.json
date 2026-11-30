@@ -1,0 +1,6 @@
+{
+  "name": "Pecunia",
+  "description": "Aplicație educațională gamificată pentru a învăța investițiile pe piața bursieră reală prin lecții detaliate (inclusiv studii de caz FNI și Caritas), quiz-uri extinse, simulatoare cu feedback pe greșeli și clasamente săptămânale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,241 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with XP, coins, daily streak, completed micro-videos, unlocked digital badges, and private friend league code.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name in BursIQ"
+        },
+        "avatarIndex": {
+          "type": "integer",
+          "description": "Selected avatar theme index (0..7)"
+        },
+        "leagueCode": {
+          "type": "string",
+          "description": "Optional friend/school league code (e.g. LICEU7)"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned"
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Virtual BursIQ reward coins"
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive learning days streak"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "description": "Last active calendar date YYYY-MM-DD"
+        },
+        "dailyChallengeDate": {
+          "type": "string",
+          "description": "Date YYYY-MM-DD for completedDailyIds"
+        },
+        "completedVideoIds": {
+          "type": "array",
+          "description": "List of completed micro-video lesson IDs"
+        },
+        "unlockedBadges": {
+          "type": "array",
+          "description": "List of unlocked digital badge IDs"
+        },
+        "completedDailyIds": {
+          "type": "array",
+          "description": "List of daily challenge IDs completed on dailyChallengeDate"
+        },
+        "simulationsCompleted": {
+          "type": "integer",
+          "description": "Total completed real market simulations"
+        },
+        "mistakesCorrected": {
+          "type": "integer",
+          "description": "Total investing mistakes reviewed and learned from"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarIndex",
+        "leagueCode",
+        "xp",
+        "coins",
+        "streakDays",
+        "lastActiveDate",
+        "dailyChallengeDate",
+        "completedVideoIds",
+        "unlockedBadges",
+        "completedDailyIds",
+        "simulationsCompleted",
+        "mistakesCorrected",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SimulationRun": {
+      "title": "SimulationRun",
+      "description": "Completed interactive stock simulation record with return %, discipline score, mistakes count, and feedback summary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID"
+        },
+        "scenarioId": {
+          "type": "string",
+          "description": "Identifier of the market simulation scenario"
+        },
+        "scenarioTitle": {
+          "type": "string",
+          "description": "Human-readable title of the market simulation"
+        },
+        "finalPortfolioValue": {
+          "type": "number",
+          "description": "Ending virtual portfolio value in RON"
+        },
+        "returnPercent": {
+          "type": "number",
+          "description": "Net return percentage achieved"
+        },
+        "disciplineScore": {
+          "type": "integer",
+          "description": "Investing discipline score 0..100"
+        },
+        "mistakesCount": {
+          "type": "integer",
+          "description": "Number of behavioral/strategy mistakes flagged"
+        },
+        "xpEarned": {
+          "type": "integer",
+          "description": "XP awarded for this simulation"
+        },
+        "feedbackSummary": {
+          "type": "string",
+          "description": "Key takeaway feedback from the run"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "scenarioId",
+        "scenarioTitle",
+        "finalPortfolioValue",
+        "returnPercent",
+        "disciplineScore",
+        "mistakesCount",
+        "xpEarned",
+        "feedbackSummary",
+        "createdAt"
+      ]
+    },
+    "WeeklyLeaderboardEntry": {
+      "title": "WeeklyLeaderboardEntry",
+      "description": "Weekly competition entry shared across friends/leagues with zero PII (no email/phone).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID"
+        },
+        "weekKey": {
+          "type": "string",
+          "description": "ISO week identifier e.g. 2026-W48"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown on leaderboard"
+        },
+        "avatarIndex": {
+          "type": "integer",
+          "description": "Selected avatar index (0..7)"
+        },
+        "leagueCode": {
+          "type": "string",
+          "description": "Friend/Class league code or GLOBAL"
+        },
+        "weeklyXp": {
+          "type": "integer",
+          "description": "XP earned during this week"
+        },
+        "bestReturnPercent": {
+          "type": "number",
+          "description": "Best simulation return % this week"
+        },
+        "disciplineScore": {
+          "type": "integer",
+          "description": "Best or latest discipline score (0..100)"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "True when visible on weekly leaderboard"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "weekKey",
+        "displayName",
+        "avatarIndex",
+        "leagueCode",
+        "weeklyXp",
+        "bestReturnPercent",
+        "disciplineScore",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user progress, XP, streaks, completed videos, and unlocked digital badges"
+    },
+    "/users/{userId}/simulations/{simId}": {
+      "schema": {
+        "$ref": "#/entities/SimulationRun"
+      },
+      "description": "User-scoped history of completed market simulations and feedback summaries"
+    },
+    "/weekly_leaderboard/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/WeeklyLeaderboardEntry"
+      },
+      "description": "Weekly competitive leaderboard entries for global and friend-league rankings"
+    }
+  }
+}
